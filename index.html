@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="es"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Defensa — Viesca Automotores</title>
+<style>
+:root{--bg:#1b1a19;--fg:#f3efe8}
+@media (prefers-color-scheme:light){:root{--bg:#e9e5de;--fg:#222}}
+*{box-sizing:border-box}html,body{height:100%;margin:0;background:var(--bg);color:var(--fg);font-family:system-ui,Segoe UI,sans-serif;overflow:hidden}
+#stage{position:fixed;inset:0;display:flex;align-items:center;justify-content:center}
+#frame{position:relative;aspect-ratio:16/9;width:min(100vw,calc(100vh*16/9));max-height:100vh;box-shadow:0 10px 40px rgba(0,0,0,.35);background:#fff}
+#frame img{position:absolute;inset:0;width:100%;height:100%;display:block;opacity:0;transition:opacity .25s}
+#frame img.on{opacity:1}
+.zone{position:fixed;top:0;bottom:0;width:18%;cursor:pointer;z-index:2;-webkit-tap-highlight-color:transparent}
+#prev{left:0}#next{right:0}
+#bar{position:fixed;left:0;right:0;bottom:0;height:3px;background:rgba(127,127,127,.25);z-index:3}
+#bar i{display:block;height:100%;width:0;background:#9a0f14;transition:width .25s}
+#num{position:fixed;left:12px;bottom:10px;font-size:12px;opacity:.45;z-index:3;font-variant-numeric:tabular-nums}
+.tools{position:fixed;right:10px;bottom:8px;display:flex;gap:4px;z-index:4;opacity:.28;transition:opacity .2s}
+.tools:hover,.tools:focus-within{opacity:.95}
+.tools a,.tools button{width:30px;height:30px;display:grid;place-items:center;border:0;border-radius:8px;background:rgba(127,127,127,.18);color:var(--fg);cursor:pointer;text-decoration:none;padding:0}
+.tools svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+</style></head><body>
+<div id="stage"><div id="frame"></div></div>
+<div class="zone" id="prev" aria-label="Anterior"></div><div class="zone" id="next" aria-label="Siguiente"></div>
+<div id="num"></div><div id="bar"><i></i></div>
+<div class="tools">
+  <button id="fs" title="Pantalla completa" aria-label="Pantalla completa"><svg viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>
+  <a id="dl" href="Defensa-Viesca-Automotores.pptx" download="Defensa - Viesca Automotores.pptx" title="Descargar PowerPoint" aria-label="Descargar PowerPoint"><svg viewBox="0 0 24 24"><path d="M12 4v12M7 11l5 5 5-5M5 20h14"/></svg></a>
+</div>
+<script>
+const N=10,f=document.getElementById('frame');let i=0;
+const imgs=[...Array(N)].map((_,k)=>{const m=new Image();m.src='slides/'+String(k+1).padStart(2,'0')+'.jpg';m.alt='Diapositiva '+(k+1);f.appendChild(m);return m});
+function show(n){i=Math.max(0,Math.min(N-1,n));imgs.forEach((m,k)=>m.classList.toggle('on',k===i));
+ document.getElementById('num').textContent=(i+1)+' / '+N;document.querySelector('#bar i').style.width=((i+1)/N*100)+'%';
+ try{history.replaceState(null,'','#'+(i+1))}catch(e){}}
+const go=d=>show(i+d);
+document.getElementById('prev').onclick=()=>go(-1);document.getElementById('next').onclick=()=>go(1);
+addEventListener('keydown',e=>{if(['ArrowRight','PageDown',' ','Enter'].includes(e.key)){e.preventDefault();go(1)}
+ else if(['ArrowLeft','PageUp','Backspace'].includes(e.key)){e.preventDefault();go(-1)}
+ else if(e.key==='Home')show(0);else if(e.key==='End')show(N-1);else if(e.key==='f')fs()});
+let x0=null;addEventListener('touchstart',e=>x0=e.touches[0].clientX,{passive:true});
+addEventListener('touchend',e=>{if(x0===null)return;const d=e.changedTouches[0].clientX-x0;if(Math.abs(d)>40)go(d<0?1:-1);x0=null});
+function fs(){document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen&&document.documentElement.requestFullscreen()}
+document.getElementById('fs').onclick=fs;
+show((parseInt(location.hash.slice(1))||1)-1);
+</script></body></html>
